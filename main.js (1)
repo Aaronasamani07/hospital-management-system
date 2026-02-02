@@ -1,0 +1,133 @@
+(() => {
+"use strict";
+
+/* ========= STORAGE KEYS ========= */
+const K_USERS = "hms_users";
+const K_SESSION = "hms_session";
+const K_PATIENTS = "hms_patients";
+const K_DOCTORS = "hms_doctors";
+const K_APPTS = "hms_appointments";
+const K_BILLS = "hms_bills";
+const K_DRUGS = "hms_drugs";
+
+/* ========= STATE ========= */
+let users = [];
+let session = null;
+let patients = [];
+let doctors = [];
+let appointments = [];
+let bills = [];
+let drugs = [];
+
+/* ========= INIT ========= */
+document.addEventListener("DOMContentLoaded", init);
+
+function init() {
+    users = load(K_USERS) || [{username:"admin",password:"admin123",role:"admin"}];
+    patients = load(K_PATIENTS) || [];
+    doctors = load(K_DOCTORS) || [];
+    appointments = load(K_APPTS) || [];
+    bills = load(K_BILLS) || [];
+    drugs = load(K_DRUGS) || [];
+    session = load(K_SESSION);
+
+    save(K_USERS, users);
+    bindEvents();
+    render();
+}
+
+/* ========= UTIL ========= */
+function load(k){ return JSON.parse(localStorage.getItem(k)); }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+/* ========= EVENTS ========= */
+function bindEvents(){
+    loginBtn.onclick = login;
+    logoutBtn.onclick = logout;
+    createUserBtn.onclick = createUser;
+    addPatientBtn.onclick = addPatient;
+    addDoctorBtn.onclick = addDoctor;
+    addApptBtn.onclick = addAppointment;
+    addBillBtn.onclick = addBill;
+    addDrugBtn.onclick = addDrug;
+}
+
+/* ========= AUTH ========= */
+function login(){
+    const u = username.value.trim();
+    const p = password.value.trim();
+    const user = users.find(x=>x.username===u && x.password===p);
+    if(!user) return alert("Invalid login");
+    session = {username:user.username, role:user.role};
+    save(K_SESSION, session);
+    render();
+}
+function logout(){
+    localStorage.removeItem(K_SESSION);
+    session = null;
+    render();
+}
+
+/* ========= USERS ========= */
+function createUser(){
+    if(session.role!=="admin") return;
+    const u=newUsername.value.trim(), p=newPassword.value.trim(), r=newRole.value;
+    if(!u||!p) return alert("Fill all fields");
+    if(users.some(x=>x.username===u)) return alert("User exists");
+    users.push({username:u,password:p,role:r});
+    save(K_USERS,users);
+    renderUsers();
+}
+
+/* ========= MODULES ========= */
+function addPatient(){
+    patients.push({name:pname.value,age:page.value,disease:pdisease.value});
+    save(K_PATIENTS,patients); renderAll();
+}
+function addDoctor(){
+    doctors.push({name:dname.value,spec:dspec.value});
+    save(K_DOCTORS,doctors); renderAll();
+}
+function addAppointment(){
+    appointments.push({p:apptPatient.value,d:apptDoctor.value,date:apptDate.value});
+    save(K_APPTS,appointments); renderAll();
+}
+function addBill(){
+    bills.push({p:billPatient.value,a:billAmount.value});
+    save(K_BILLS,bills); renderAll();
+}
+function addDrug(){
+    drugs.push({n:drugName.value,p:drugPrice.value});
+    save(K_DRUGS,drugs); renderAll();
+}
+
+/* ========= RENDER ========= */
+function render(){
+    loginBox.style.display = session ? "none":"block";
+    dashboard.style.display = session ? "block":"none";
+    if(!session) return;
+
+    document.querySelectorAll(".adminOnly")
+      .forEach(e=>e.style.display=session.role==="admin"?"block":"none");
+
+    renderUsers();
+    renderAll();
+}
+
+function renderUsers(){
+    userList.innerHTML="";
+    users.forEach(u=>userList.innerHTML+=`<li>${u.username} (${u.role})</li>`);
+}
+
+function renderAll(){
+    patientList.innerHTML=patients.map(p=>`<li>${p.name} (${p.age}) - ${p.disease}</li>`).join("");
+    doctorList.innerHTML=doctors.map(d=>`<li>Dr. ${d.name} - ${d.spec}</li>`).join("");
+    appointmentList.innerHTML=appointments.map(a=>`<li>${a.p} → Dr.${a.d} (${a.date})</li>`).join("");
+    billList.innerHTML=bills.map(b=>`<li>${b.p} - ₵${b.a}</li>`).join("");
+    drugList.innerHTML=drugs.map(d=>`<li>${d.n} - ₵${d.p}</li>`).join("");
+
+    apptPatient.innerHTML=billPatient.innerHTML=patients.map(p=>`<option>${p.name}</option>`).join("");
+    apptDoctor.innerHTML=doctors.map(d=>`<option>${d.name}</option>`).join("");
+}
+
+})();

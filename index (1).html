@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" class="box">
+    <h2>Login</h2>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+    <h1>Hospital Management System</h1>
+    <button id="logoutBtn" class="logout">Logout</button>
+
+    <!-- USER MANAGEMENT -->
+    <div class="box adminOnly">
+        <h2>User Accounts</h2>
+        <input id="newUsername" placeholder="Username">
+        <input id="newPassword" type="password" placeholder="Password">
+        <select id="newRole">
+            <option value="admin">Admin</option>
+            <option value="doctor">Doctor</option>
+            <option value="staff">Staff</option>
+        </select>
+        <button id="createUserBtn">Create User</button>
+        <ul id="userList"></ul>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="box adminOnly">
+        <h2>Patients</h2>
+        <input id="pname" placeholder="Name">
+        <input id="page" type="number" placeholder="Age">
+        <input id="pdisease" placeholder="Disease">
+        <button id="addPatientBtn">Add Patient</button>
+        <ul id="patientList"></ul>
+    </div>
+
+    <!-- DOCTORS -->
+    <div class="box adminOnly">
+        <h2>Doctors</h2>
+        <input id="dname" placeholder="Name">
+        <input id="dspec" placeholder="Specialization">
+        <button id="addDoctorBtn">Add Doctor</button>
+        <ul id="doctorList"></ul>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="box">
+        <h2>Appointments</h2>
+        <select id="apptPatient"></select>
+        <select id="apptDoctor"></select>
+        <input id="apptDate" type="date">
+        <button id="addApptBtn" class="adminOnly">Book Appointment</button>
+        <ul id="appointmentList"></ul>
+    </div>
+
+    <!-- BILLING -->
+    <div class="box adminOnly">
+        <h2>Billing</h2>
+        <select id="billPatient"></select>
+        <input id="billAmount" type="number" placeholder="Amount">
+        <button id="addBillBtn">Generate Bill</button>
+        <ul id="billList"></ul>
+    </div>
+
+    <!-- PHARMACY -->
+    <div class="box adminOnly">
+        <h2>Pharmacy</h2>
+        <input id="drugName" placeholder="Drug Name">
+        <input id="drugPrice" type="number" placeholder="Price">
+        <button id="addDrugBtn">Add Drug</button>
+        <ul id="drugList"></ul>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
